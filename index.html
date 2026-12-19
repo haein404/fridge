@@ -1,0 +1,1958 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <title>냉장고 현황 &amp; 추천 요리</title>
+  <style>
+    :root {
+      --bg: #f6f7f9;
+      --surface: #ffffff;
+      --surface-muted: #f0f2f5;
+      --text: #191f28;
+      --text-sub: #6b7684;
+      --border: #e5e8eb;
+      --primary: #3182f6;
+      --primary-soft: #e8f3ff;
+      --danger: #f04452;
+      --danger-soft: #ffebee;
+      --warning: #ff9f0a;
+      --warning-soft: #fff5e5;
+      --success: #00b06b;
+      --success-soft: #e6f7ef;
+      --radius: 16px;
+      --safe-bottom: env(safe-area-inset-bottom, 0px);
+    }
+
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      background: var(--bg);
+      color: var(--text);
+      font-family: -apple-system, BlinkMacSystemFont, "Apple SD Gothic Neo", "Pretendard", "Noto Sans KR", sans-serif;
+      font-size: 15px;
+      line-height: 1.45;
+    }
+
+    .app {
+      max-width: 520px;
+      margin: 0 auto;
+      min-height: 100vh;
+      padding-bottom: calc(96px + var(--safe-bottom));
+    }
+
+    /* Header */
+    .header {
+      position: sticky;
+      top: 0;
+      z-index: 20;
+      background: rgba(246, 247, 249, 0.92);
+      backdrop-filter: blur(10px);
+      -webkit-backdrop-filter: blur(10px);
+      padding: 16px 16px 12px;
+      border-bottom: 1px solid rgba(229, 232, 235, 0.8);
+    }
+
+    .header-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      margin-bottom: 12px;
+    }
+
+    .title {
+      margin: 0;
+      font-size: 20px;
+      font-weight: 800;
+      letter-spacing: -0.02em;
+    }
+
+    .sync-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 6px 10px;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 600;
+      background: var(--surface);
+      color: var(--text-sub);
+      border: 1px solid var(--border);
+      white-space: nowrap;
+    }
+
+    .sync-badge .dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: var(--success);
+    }
+
+    .sync-badge.saving .dot { background: var(--primary); }
+    .sync-badge.error { color: var(--danger); border-color: #ffd6da; background: var(--danger-soft); }
+    .sync-badge.error .dot { background: var(--danger); }
+    .sync-badge.fallback { color: #b26b00; border-color: #ffe2b3; background: var(--warning-soft); }
+    .sync-badge.fallback .dot { background: var(--warning); }
+
+    /* Tabs */
+    .tabs {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 6px;
+      background: var(--surface-muted);
+      padding: 4px;
+      border-radius: 12px;
+    }
+
+    .tab-btn {
+      min-height: 44px;
+      border: none;
+      border-radius: 9px;
+      background: transparent;
+      color: var(--text-sub);
+      font-size: 14px;
+      font-weight: 700;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+
+    .tab-btn.active {
+      background: var(--surface);
+      color: var(--text);
+      box-shadow: 0 2px 8px rgba(0, 0, 0, 0.06);
+    }
+
+    .content {
+      padding: 14px 16px 0;
+    }
+
+    .hidden { display: none !important; }
+
+    /* Summary Row */
+    .summary-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+      margin-bottom: 14px;
+    }
+
+    .summary-card {
+      background: var(--surface);
+      border-radius: 14px;
+      padding: 12px 10px;
+      border: 1px solid var(--border);
+      text-align: center;
+    }
+
+    .summary-label {
+      font-size: 12px;
+      color: var(--text-sub);
+      margin-bottom: 4px;
+    }
+
+    .summary-val {
+      font-size: 18px;
+      font-weight: 800;
+    }
+
+    .summary-val.danger { color: var(--danger); }
+    .summary-val.warning { color: #d97706; }
+
+    /* Search & Filters */
+    .toolbar {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      margin-bottom: 12px;
+    }
+
+    .search-row {
+      display: flex;
+      gap: 8px;
+    }
+
+    .input, .select {
+      width: 100%;
+      min-height: 44px;
+      padding: 0 14px;
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      background: var(--surface);
+      color: var(--text);
+      font-size: 15px;
+      outline: none;
+    }
+
+    .input:focus, .select:focus {
+      border-color: var(--primary);
+      box-shadow: 0 0 0 3px var(--primary-soft);
+    }
+
+    .sort-select {
+      width: 132px;
+      flex-shrink: 0;
+      padding: 0 10px;
+      font-size: 13px;
+      font-weight: 600;
+    }
+
+    .chips {
+      display: flex;
+      gap: 6px;
+      overflow-x: auto;
+      padding-bottom: 2px;
+      scrollbar-width: none;
+    }
+
+    .chips::-webkit-scrollbar { display: none; }
+
+    .chip {
+      min-height: 44px;
+      padding: 0 12px;
+      border-radius: 999px;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--text-sub);
+      font-size: 13px;
+      font-weight: 600;
+      white-space: nowrap;
+      cursor: pointer;
+    }
+
+    .chip.active {
+      background: var(--text);
+      border-color: var(--text);
+      color: #fff;
+    }
+
+    /* Item List */
+    .list {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 14px;
+    }
+
+    .item-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 8px;
+      margin-bottom: 10px;
+    }
+
+    .item-name-wrap {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+      min-width: 0;
+    }
+
+    .item-name {
+      font-size: 16px;
+      font-weight: 700;
+      word-break: keep-all;
+    }
+
+    .item-meta {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 6px;
+      font-size: 12px;
+      color: var(--text-sub);
+    }
+
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      padding: 3px 8px;
+      border-radius: 999px;
+      font-size: 11px;
+      font-weight: 700;
+    }
+
+    .badge-cat { background: var(--surface-muted); color: var(--text-sub); }
+    .badge-expired { background: var(--danger-soft); color: var(--danger); }
+    .badge-soon { background: var(--warning-soft); color: #b26b00; }
+    .badge-ok { background: var(--success-soft); color: #00824f; }
+    .badge-none { background: var(--surface-muted); color: var(--text-sub); }
+
+    .item-actions {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding-top: 10px;
+      border-top: 1px solid var(--surface-muted);
+    }
+
+    .qty-control {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      background: var(--surface-muted);
+      padding: 3px;
+      border-radius: 12px;
+    }
+
+    .icon-btn {
+      width: 44px;
+      height: 44px;
+      border: none;
+      border-radius: 10px;
+      background: var(--surface);
+      color: var(--text);
+      font-size: 18px;
+      font-weight: 700;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      box-shadow: 0 1px 2px rgba(0, 0, 0, 0.05);
+    }
+
+    .icon-btn:active { transform: scale(0.96); }
+
+    .qty-text {
+      min-width: 56px;
+      text-align: center;
+      font-size: 14px;
+      font-weight: 700;
+    }
+
+    .del-btn {
+      min-height: 44px;
+      padding: 0 14px;
+      border: 1px solid #ffd6da;
+      border-radius: 10px;
+      background: var(--danger-soft);
+      color: var(--danger);
+      font-size: 13px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    /* Recipe Cards */
+    .recipe-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      margin-bottom: 6px;
+    }
+
+    .recipe-title {
+      font-size: 16px;
+      font-weight: 800;
+      margin: 0;
+    }
+
+    .match-pill {
+      padding: 4px 10px;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 800;
+      background: var(--primary-soft);
+      color: var(--primary);
+      white-space: nowrap;
+    }
+
+    .match-pill.full {
+      background: var(--success-soft);
+      color: #00824f;
+    }
+
+    .recipe-desc {
+      font-size: 13px;
+      color: var(--text-sub);
+      margin: 0 0 10px;
+    }
+
+    .ing-group {
+      font-size: 12px;
+      margin-top: 6px;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      align-items: center;
+    }
+
+    .ing-label {
+      font-weight: 700;
+      color: var(--text-sub);
+      margin-right: 2px;
+    }
+
+    .ing-tag {
+      padding: 3px 8px;
+      border-radius: 8px;
+      font-weight: 600;
+    }
+
+    .ing-have { background: var(--success-soft); color: #00824f; }
+    .ing-miss { background: var(--surface-muted); color: var(--text-sub); }
+
+    /* Recipe Card (tappable) */
+    .recipe-card {
+      cursor: pointer;
+      transition: transform 0.12s ease, background 0.12s ease;
+      -webkit-user-select: none;
+      user-select: none;
+    }
+
+    .recipe-card:active {
+      transform: scale(0.985);
+      background: #fbfcfd;
+    }
+
+    .recipe-card:focus-visible {
+      outline: 3px solid var(--primary);
+      outline-offset: 2px;
+    }
+
+    .recipe-foot {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-top: 10px;
+      padding-top: 10px;
+      border-top: 1px solid var(--surface-muted);
+    }
+
+    .recipe-time {
+      display: inline-flex;
+      align-items: center;
+      padding: 4px 10px;
+      border-radius: 999px;
+      background: var(--surface-muted);
+      color: #4e5968;
+      font-size: 12px;
+      font-weight: 700;
+      white-space: nowrap;
+    }
+
+    .recipe-more {
+      font-size: 13px;
+      font-weight: 700;
+      color: var(--primary);
+      white-space: nowrap;
+    }
+
+    .empty-state {
+      text-align: center;
+      padding: 40px 20px;
+      color: var(--text-sub);
+      background: var(--surface);
+      border: 1px dashed var(--border);
+      border-radius: var(--radius);
+    }
+
+    /* Bottom Action Bar */
+    .bottom-bar {
+      position: fixed;
+      left: 50%;
+      transform: translateX(-50%);
+      bottom: 0;
+      width: 100%;
+      max-width: 520px;
+      padding: 10px 16px calc(12px + var(--safe-bottom));
+      background: rgba(255, 255, 255, 0.96);
+      border-top: 1px solid var(--border);
+      display: flex;
+      gap: 8px;
+      z-index: 30;
+    }
+
+    .btn-primary {
+      flex: 1;
+      min-height: 48px;
+      border: none;
+      border-radius: 14px;
+      background: var(--primary);
+      color: #fff;
+      font-size: 15px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .btn-secondary {
+      min-height: 48px;
+      padding: 0 16px;
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      background: var(--surface);
+      color: var(--text);
+      font-size: 14px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    /* Modal Sheet */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(0, 0, 0, 0.42);
+      z-index: 50;
+      display: flex;
+      align-items: flex-end;
+      justify-content: center;
+    }
+
+    .modal-sheet {
+      width: 100%;
+      max-width: 520px;
+      background: var(--surface);
+      border-radius: 22px 22px 0 0;
+      padding: 20px 16px calc(20px + var(--safe-bottom));
+      max-height: 90vh;
+      overflow-y: auto;
+    }
+
+    .modal-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 16px;
+    }
+
+    .modal-title {
+      margin: 0;
+      font-size: 18px;
+      font-weight: 800;
+    }
+
+    .form-grid {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .field label {
+      display: block;
+      font-size: 13px;
+      font-weight: 700;
+      color: var(--text-sub);
+      margin-bottom: 6px;
+    }
+
+    .row-2 {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+    }
+
+    /* Recipe Detail Modal */
+    body.modal-open { overflow: hidden; }
+
+    .recipe-sheet {
+      padding-top: 12px;
+    }
+
+    .recipe-sheet::before {
+      content: "";
+      display: block;
+      width: 40px;
+      height: 4px;
+      border-radius: 999px;
+      background: #d7dce1;
+      margin: 0 auto 12px;
+    }
+
+    .recipe-sheet .modal-head {
+      align-items: flex-start;
+      gap: 10px;
+      margin-bottom: 10px;
+    }
+
+    .recipe-sheet-head {
+      min-width: 0;
+      flex: 1;
+    }
+
+    .recipe-sheet .modal-title {
+      font-size: 20px;
+      line-height: 1.3;
+      word-break: keep-all;
+    }
+
+    .recipe-sheet-meta {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-top: 8px;
+    }
+
+    .rm-pill {
+      display: inline-flex;
+      align-items: center;
+      padding: 4px 10px;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 800;
+      white-space: nowrap;
+    }
+
+    .rm-pill-time {
+      background: var(--surface-muted);
+      color: #4e5968;
+    }
+
+    .rm-pill-match {
+      background: var(--primary-soft);
+      color: #1b5fc1;
+    }
+
+    .rm-pill-match.full {
+      background: var(--success-soft);
+      color: #00663f;
+    }
+
+    .rm-desc {
+      margin: 0 0 16px;
+      font-size: 14px;
+      color: var(--text-sub);
+      line-height: 1.5;
+      word-break: keep-all;
+    }
+
+    .rm-sec {
+      margin-bottom: 18px;
+    }
+
+    .rm-sec-title {
+      display: flex;
+      align-items: baseline;
+      justify-content: space-between;
+      gap: 8px;
+      margin: 0 0 8px;
+      font-size: 14px;
+      font-weight: 800;
+    }
+
+    .rm-count {
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--text-sub);
+      white-space: nowrap;
+    }
+
+    .rm-ings {
+      list-style: none;
+      margin: 0;
+      padding: 0;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+
+    .rm-ing {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 4px 10px 4px 4px;
+      border-radius: 999px;
+      font-size: 13px;
+      font-weight: 700;
+      line-height: 1.3;
+    }
+
+    .rm-ing.have {
+      background: var(--success-soft);
+      color: #00663f;
+    }
+
+    .rm-ing.miss {
+      background: var(--surface-muted);
+      color: #4e5968;
+    }
+
+    .rm-badge {
+      display: inline-flex;
+      align-items: center;
+      padding: 2px 7px;
+      border-radius: 999px;
+      font-size: 11px;
+      font-weight: 800;
+      color: #fff;
+      white-space: nowrap;
+    }
+
+    .rm-ing.have .rm-badge { background: #00824f; }
+    .rm-ing.miss .rm-badge { background: #6b7684; }
+
+    .rm-steps {
+      list-style: none;
+      margin: 0;
+      padding: 0;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .rm-step {
+      display: flex;
+      align-items: flex-start;
+      gap: 10px;
+      font-size: 14px;
+      line-height: 1.55;
+    }
+
+    .rm-step-num {
+      flex: 0 0 26px;
+      width: 26px;
+      height: 26px;
+      margin-top: 1px;
+      border-radius: 50%;
+      background: var(--primary-soft);
+      color: #1b5fc1;
+      font-size: 12px;
+      font-weight: 800;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .rm-step-text {
+      flex: 1;
+      min-width: 0;
+      word-break: keep-all;
+      overflow-wrap: break-word;
+    }
+
+    .recipe-sheet-foot {
+      position: sticky;
+      bottom: 0;
+      margin: 4px -16px 0;
+      padding: 12px 16px 2px;
+      background: var(--surface);
+      display: flex;
+    }
+
+    .recipe-sheet-foot .btn-primary { width: 100%; }
+
+    .toast {
+      position: fixed;
+      top: 16px;
+      left: 50%;
+      transform: translateX(-50%);
+      z-index: 80;
+      background: #191f28;
+      color: #fff;
+      padding: 10px 16px;
+      border-radius: 999px;
+      font-size: 13px;
+      font-weight: 600;
+      box-shadow: 0 6px 20px rgba(0, 0, 0, 0.18);
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.2s ease;
+      max-width: calc(100% - 32px);
+      text-align: center;
+    }
+
+    .toast.show { opacity: 1; }
+  </style>
+</head>
+<body>
+  <div class="app">
+    <header class="header">
+      <div class="header-top">
+        <h1 class="title">냉장고 현황</h1>
+        <div id="syncBadge" class="sync-badge">
+          <span class="dot"></span>
+          <span id="syncText">불러오는 중...</span>
+        </div>
+      </div>
+      <div class="tabs">
+        <button id="tabFridge" class="tab-btn active" type="button">보유 재료</button>
+        <button id="tabRecipes" class="tab-btn" type="button">추천 요리</button>
+      </div>
+    </header>
+
+    <main class="content">
+      <!-- Fridge View -->
+      <section id="viewFridge">
+        <div class="summary-grid">
+          <div class="summary-card">
+            <div class="summary-label">전체 재료</div>
+            <div id="statTotal" class="summary-val">0</div>
+          </div>
+          <div class="summary-card">
+            <div class="summary-label">임박 (D-3)</div>
+            <div id="statSoon" class="summary-val warning">0</div>
+          </div>
+          <div class="summary-card">
+            <div class="summary-label">만료됨</div>
+            <div id="statExpired" class="summary-val danger">0</div>
+          </div>
+        </div>
+
+        <div class="toolbar">
+          <div class="search-row">
+            <input id="searchInput" class="input" type="search" placeholder="재료 이름 검색" />
+            <select id="sortSelect" class="select sort-select" aria-label="정렬">
+              <option value="expiresAsc">유통기한 임박순</option>
+              <option value="addedDesc">최근 추가순</option>
+              <option value="nameAsc">이름순</option>
+            </select>
+          </div>
+          <div id="categoryChips" class="chips"></div>
+        </div>
+
+        <div id="itemList" class="list"></div>
+      </section>
+
+      <!-- Recipe View -->
+      <section id="viewRecipes" class="hidden">
+        <div class="toolbar">
+          <div class="chips" id="recipeFilterChips">
+            <button type="button" class="chip active" data-rfilter="all">전체</button>
+            <button type="button" class="chip" data-rfilter="match">1개 이상 보유</button>
+            <button type="button" class="chip" data-rfilter="ready">바로 가능 (100%)</button>
+          </div>
+        </div>
+        <div id="recipeList" class="list"></div>
+      </section>
+    </main>
+
+    <nav class="bottom-bar">
+      <button id="refreshBtn" class="btn-secondary" type="button">새로고침</button>
+      <button id="openAddBtn" class="btn-primary" type="button">+ 재료 추가</button>
+    </nav>
+  </div>
+
+  <!-- Add Modal -->
+  <div id="addModal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="addModalTitle">
+    <div class="modal-sheet">
+      <div class="modal-head">
+        <h2 id="addModalTitle" class="modal-title">재료 추가</h2>
+        <button id="closeModalBtn" class="icon-btn" type="button" aria-label="닫기">×</button>
+      </div>
+      <form id="addForm" class="form-grid">
+        <div class="field">
+          <label for="fName">재료명 *</label>
+          <input id="fName" class="input" type="text" required placeholder="예: 계란, 대파, 두부" />
+        </div>
+        <div class="field">
+          <label for="fCategory">카테고리</label>
+          <select id="fCategory" class="select">
+            <option value="채소">채소</option>
+            <option value="육류">육류</option>
+            <option value="해산물">해산물</option>
+            <option value="유제품/계란">유제품/계란</option>
+            <option value="양념/소스">양념/소스</option>
+            <option value="냉동/가공">냉동/가공</option>
+            <option value="기타">기타</option>
+          </select>
+        </div>
+        <div class="row-2">
+          <div class="field">
+            <label for="fQty">수량</label>
+            <input id="fQty" class="input" type="number" min="0.1" step="any" value="1" required />
+          </div>
+          <div class="field">
+            <label for="fUnit">단위</label>
+            <select id="fUnit" class="select">
+              <option value="개">개</option>
+              <option value="팩">팩</option>
+              <option value="봉">봉</option>
+              <option value="모">모</option>
+              <option value="단">단</option>
+              <option value="g">g</option>
+              <option value="ml">ml</option>
+              <option value="병">병</option>
+            </select>
+          </div>
+        </div>
+        <div class="field">
+          <label for="fExpires">유통기한 (선택)</label>
+          <input id="fExpires" class="input" type="date" />
+        </div>
+        <div class="row-2" style="margin-top: 4px;">
+          <button id="cancelAddBtn" class="btn-secondary" type="button">취소</button>
+          <button class="btn-primary" type="submit">저장하기</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Recipe Detail Modal -->
+  <div id="recipeModal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="recipeModalTitle">
+    <div class="modal-sheet recipe-sheet">
+      <div class="modal-head">
+        <div class="recipe-sheet-head">
+          <h2 id="recipeModalTitle" class="modal-title">요리명</h2>
+          <div id="recipeModalMeta" class="recipe-sheet-meta"></div>
+        </div>
+        <button id="closeRecipeBtn" class="icon-btn" type="button" aria-label="요리법 닫기">×</button>
+      </div>
+      <div id="recipeModalBody"></div>
+      <div class="recipe-sheet-foot">
+        <button id="recipeDoneBtn" class="btn-primary" type="button">닫기</button>
+      </div>
+    </div>
+  </div>
+
+  <div id="toast" class="toast" role="status" aria-live="polite"></div>
+
+  <script>
+    (() => {
+      'use strict';
+
+      // Firebase RTDB(lilith-s-house) — 가족 미션보드와 같은 프로젝트·같은 익명 인증 방식
+      const FB_CONFIG = {
+        apiKey: 'AIzaSyAuntFmC020mSCdQKDxPAAemKmdaDsnetQ',
+        authDomain: 'lilith-s-house.firebaseapp.com',
+        databaseURL: 'https://lilith-s-house-default-rtdb.asia-southeast1.firebasedatabase.app',
+        projectId: 'lilith-s-house',
+        storageBucket: 'lilith-s-house.firebasestorage.app',
+        messagingSenderId: '583780578450',
+        appId: '1:583780578450:web:61bc5bf73ecf5398d1a24b'
+      };
+      const FB_SDK_BASE = 'https://www.gstatic.com/firebasejs/11.6.1/';
+      const ITEMS_PATH = 'fridgeShared/items';
+      const FALLBACK_KEY = 'fridge_web_fallback_v1';
+
+      const CATEGORIES = ['전체', '채소', '육류', '해산물', '유제품/계란', '양념/소스', '냉동/가공', '기타'];
+
+      const RECIPES = [
+        {
+          name: '계란볶음밥',
+          desc: '찬밥과 계란, 대파만 있으면 10분 만에 끝나는 한 끼',
+          time: '10분',
+          ingredients: ['계란', '대파', '밥', '간장'],
+          steps: [
+            '달군 팬에 기름을 두르고 잘게 썬 대파를 30초 볶아 향을 낸다.',
+            '계란 2개를 풀어 넣고 반쯤 익을 때까지 빠르게 저으며 스크램블한다.',
+            '찬밥 한 공기를 넣고 주걱으로 눌러가며 센 불에서 2분 볶는다.',
+            '간장 1큰술을 팬 가장자리에 둘러 넣고 골고루 섞어 마무리한다.'
+          ]
+        },
+        {
+          name: '김치찌개',
+          desc: '돼지고기나 참치, 두부를 넣어 얼큰하게 끓이는 기본 찌개',
+          time: '20분',
+          ingredients: ['김치', '돼지고기', '두부', '대파', '양파'],
+          steps: [
+            '돼지고기는 한입 크기로, 김치는 4cm 폭으로 썰어 기름을 두른 냄비에 3분 볶는다.',
+            '김치가 익으면 물 500ml를 붓고 중불에서 10분 끓인다.',
+            '깍둑썰기한 두부와 채 썬 양파를 넣고 5분 더 끓인다.',
+            '어슷썬 대파를 올리고 한소끔 끓여 마무리한다.'
+          ]
+        },
+        {
+          name: '두부부침 & 양념장',
+          desc: '노릇하게 구운 두부에 간장 대파 양념장',
+          time: '15분',
+          ingredients: ['두부', '간장', '대파', '마늘'],
+          steps: [
+            '두부는 1.5cm 두께로 썰어 키친타월로 물기를 닦는다.',
+            '간장 2큰술, 다진 마늘 1작은술, 송송 썬 대파를 섞어 양념장을 만든다.',
+            '달군 팬에 기름을 넉넉히 두르고 두부를 앞뒤로 노릇하게 굽는다.',
+            '접시에 담아 양념장을 곁들여 낸다.'
+          ]
+        },
+        {
+          name: '제육볶음',
+          desc: '매콤달콤하게 볶아 먹는 밥도둑 메뉴',
+          time: '25분',
+          ingredients: ['돼지고기', '양파', '대파', '고추장', '마늘'],
+          steps: [
+            '돼지고기는 한입 크기로 썰고 양파는 굵게 채 썬다.',
+            '고추장 2큰술, 간장 1큰술, 설탕 1큰술, 다진 마늘 1큰술을 섞어 양념을 만든다.',
+            '달군 팬에 고기를 먼저 볶다가 양념을 넣고 중불에서 5분 볶는다.',
+            '양파와 대파를 넣고 센 불에서 2~3분 더 볶아 마무리한다.'
+          ]
+        },
+        {
+          name: '된장찌개',
+          desc: '구수한 국물에 두부와 애호박이 어우러진 찌개',
+          time: '20분',
+          ingredients: ['된장', '두부', '애호박', '양파', '대파'],
+          steps: [
+            '냄비에 물 500ml를 붓고 된장 1.5큰술을 풀어 끓인다.',
+            '깍둑썰기한 두부와 반달썰기한 애호박, 채 썬 양파를 넣는다.',
+            '중불에서 10분 끓여 채소가 익으면 어슷썬 대파를 올린다.',
+            '한소끔 더 끓여 간을 보고 마무리한다.'
+          ]
+        },
+        {
+          name: '계란찜',
+          desc: '부드럽고 폭신하게 뚝배기나 전자레인지로 완성',
+          time: '12분',
+          ingredients: ['계란', '대파', '소금'],
+          steps: [
+            '계란 3개에 물 1/2컵, 소금 한 꼬집을 넣고 곱게 풀어 거품을 걷는다.',
+            '뚝배기나 내열 그릇에 부어 랩을 씌우고 구멍을 몇 개 낸다.',
+            '전자레인지에 3~4분(뚝배기는 약불에서 8분) 쪄낸다.',
+            '송송 썬 대파를 올려 마무리한다.'
+          ]
+        },
+        {
+          name: '오징어볶음',
+          desc: '채소와 함께 센 불에 빠르게 볶는 매콤한 반찬',
+          time: '25분',
+          ingredients: ['오징어', '양파', '대파', '당근', '고추장'],
+          steps: [
+            '오징어는 안쪽에 칼집을 넣고 한입 크기로 썬다.',
+            '고추장 2큰술, 고춧가루 1큰술, 설탕 1큰술, 간장 1큰술을 섞어 양념장을 만든다.',
+            '달군 팬에 양파와 당근을 먼저 볶다가 오징어와 양념장을 넣고 센 불에서 3분 볶는다.',
+            '대파를 넣고 1분 더 볶아 마무리한다.'
+          ]
+        },
+        {
+          name: '알리오 올리오',
+          desc: '마늘과 올리브유로 깔끔하게 만드는 파스타',
+          time: '15분',
+          ingredients: ['파스타면', '마늘', '올리브유', '소금'],
+          steps: [
+            '끓는 물에 소금 1큰술을 넣고 파스타면을 포장 시간보다 1분 짧게 삶는다.',
+            '팬에 올리브유 3큰술과 편으로 썬 마늘을 넣고 약불에서 향이 날 때까지 볶는다.',
+            '면수 1/2컵을 팬에 붓고 삶은 면을 넣어 고루 버무린다.',
+            '소금과 후추로 간을 맞춰 마무리한다.'
+          ]
+        },
+        {
+          name: '버섯볶음',
+          desc: '간장이나 소금으로 간단하게 볶는 건강한 밑반찬',
+          time: '10분',
+          ingredients: ['버섯', '양파', '마늘', '간장'],
+          steps: [
+            '버섯은 결대로 찢고 양파는 굵게 채 썬다.',
+            '달군 팬에 기름을 두르고 다진 마늘 1작은술을 볶아 향을 낸다.',
+            '버섯과 양파를 넣고 센 불에서 수분이 날아가도록 3분 볶는다.',
+            '간장 1큰술을 둘러 넣고 1분 더 볶아 마무리한다.'
+          ]
+        },
+        {
+          name: '감자채볶음',
+          desc: '아삭하게 볶아 먹는 담백한 집밥 반찬',
+          time: '15분',
+          ingredients: ['감자', '당근', '소금', '대파'],
+          steps: [
+            '감자와 당근은 가늘게 채 썰어 감자는 물에 5분 담가 전분을 뺀다.',
+            '달군 팬에 기름을 두르고 감자를 중불에서 3분 볶는다.',
+            '당근과 소금 한 꼬집을 넣고 감자가 투명해질 때까지 3~4분 더 볶는다.',
+            '대파를 넣고 30초 볶아 마무리한다.'
+          ]
+        },
+        {
+          name: '닭볶음탕',
+          desc: '감자와 당근을 듬뿍 넣고 얼큰하게 조린 메인 요리',
+          time: '40분',
+          ingredients: ['닭고기', '감자', '당근', '양파', '고추장'],
+          steps: [
+            '닭고기는 한입 크기로 썰어 끓는 물에 2분 데쳐 기름기를 뺀다.',
+            '감자, 당근, 양파는 큼직하게 썬다.',
+            '냄비에 닭고기와 물 500ml, 고추장 2큰술, 간장 2큰술, 설탕 1큰술을 넣고 15분 끓인다.',
+            '감자와 당근을 넣고 15분 더 졸인다.',
+            '양파를 넣고 국물이 걸쭉해질 때까지 5분 조려 마무리한다.'
+          ]
+        },
+        {
+          name: '소고기미역국',
+          desc: '부담 없이 끓여 먹는 든든한 국물 요리',
+          time: '30분',
+          ingredients: ['소고기', '미역', '마늘', '국간장'],
+          steps: [
+            '불린 미역은 한입 크기로 썰고 소고기도 먹기 좋게 썬다.',
+            '냄비에 참기름을 두르고 소고기와 미역을 3분 볶는다.',
+            '물 600ml를 붓고 중불에서 15분 끓인다.',
+            '국간장 1큰술과 다진 마늘 1작은술을 넣고 5분 더 끓여 마무리한다.'
+          ]
+        },
+        {
+          name: '참치김치볶음밥',
+          desc: '잘 익은 김치와 참치캔으로 만드는 매콤 고소 한 그릇',
+          time: '12분',
+          ingredients: ['밥', '김치', '참치캔', '계란', '양파', '대파', '참기름'],
+          steps: [
+            '김치는 잘게 썰고 양파와 대파도 다지며 참치캔은 기름을 뺀다.',
+            '달군 팬에 참기름 1큰술을 두르고 김치와 양파를 3분 볶는다.',
+            '참치캔을 넣고 1분 더 볶아 비린내를 날린다.',
+            '밥 한 공기를 넣고 골고루 섞으며 2분 볶는다.',
+            '그릇에 담고 계란프라이와 대파를 올려 마무리한다.'
+          ]
+        },
+        {
+          name: '참치마요덮밥',
+          desc: '캔참치와 마요네즈, 간장만으로 뚝딱 비벼 먹는 덮밥',
+          time: '8분',
+          ingredients: ['밥', '참치캔', '마요네즈', '간장', '참기름', '대파'],
+          steps: [
+            '볼에 기름을 뺀 참치캔, 마요네즈 2큰술, 간장 1작은술을 넣고 섞는다.',
+            '따뜻한 밥에 참기름 1작은술을 넣고 고루 섞는다.',
+            '밥 위에 참치마요를 올리고 송송 썬 대파를 뿌린다.',
+            '그대로 비벼 먹거나 김을 곁들여 먹는다.'
+          ]
+        },
+        {
+          name: '연어스테이크',
+          desc: '버터에 노릇하게 구워 레몬즙으로 마무리하는 간단 한 접시',
+          time: '15분',
+          ingredients: ['연어스테이크용', '버터', '소금', '후추', '레몬즙', '마늘'],
+          steps: [
+            '연어는 키친타월로 물기를 닦고 소금과 후추를 앞뒤로 뿌려 5분 둔다.',
+            '달군 팬에 버터와 다진 마늘을 넣어 녹이며 향을 낸다.',
+            '연어를 껍질 쪽부터 넣고 중불에서 3~4분 굽는다.',
+            '뒤집어 2~3분 더 구운 뒤 레몬즙을 뿌려 마무리한다.'
+          ]
+        },
+        {
+          name: '베이컨 에그 토스트',
+          desc: '바삭한 식빵에 베이컨, 계란, 치즈를 올린 든든 아침',
+          time: '10분',
+          ingredients: ['식빵', '베이컨', '계란', '치즈', '버터', '후추'],
+          steps: [
+            '달군 팬에서 베이컨을 바삭하게 굽고 같은 팬에 계란을 프라이한다.',
+            '식빵 한쪽 면에 버터를 발라 팬에서 노릇하게 굽는다.',
+            '식빵 위에 치즈, 베이컨, 계란 순서로 올린다.',
+            '후추를 뿌려 반으로 접어 먹는다.'
+          ]
+        },
+        {
+          name: '명란마요 비빔밥',
+          desc: '명란마요와 계란, 대파만 넣어 비비면 끝나는 간단 한 끼',
+          time: '7분',
+          ingredients: ['밥', '명란마요', '계란', '대파', '참기름', '눈꽃치즈'],
+          steps: [
+            '달군 팬에 기름을 살짝 두르고 계란 1개를 반숙 프라이로 부친다.',
+            '따뜻한 밥에 참기름 1작은술을 넣고 섞는다.',
+            '밥 위에 명란마요 2큰술과 계란프라이를 올린다.',
+            '눈꽃치즈와 송송 썬 대파를 뿌린 뒤 고루 비벼 먹는다.'
+          ]
+        },
+        {
+          name: '소면 간장비빔국수',
+          desc: '새콤달콤 간장 양념에 참기름 향을 더한 초간단 비빔국수',
+          time: '12분',
+          ingredients: ['소면', '간장', '참기름', '설탕', '식초', '마늘', '대파'],
+          steps: [
+            '볼에 간장 2큰술, 설탕 1큰술, 식초 1큰술, 다진 마늘 1작은술, 참기름 1큰술을 섞는다.',
+            '끓는 물에 소면을 3분 삶아 찬물에 헹구고 물기를 뺀다.',
+            '소면에 양념장을 넣고 골고루 비빈다.',
+            '송송 썬 대파를 올려 마무리한다.'
+          ]
+        },
+        {
+          name: '고추참치 비빔밥',
+          desc: '매콤한 고추참치에 마요네즈를 더해 비벼 먹는 밥도둑',
+          time: '8분',
+          ingredients: ['밥', '고추참치캔', '마요네즈', '참기름', '대파'],
+          steps: [
+            '따뜻한 밥에 참기름 1작은술을 넣고 섞는다.',
+            '고추참치캔의 기름을 조금만 남기고 밥 위에 올린다.',
+            '마요네즈 1큰술을 둘러 넣고 송송 썬 대파를 뿌린다.',
+            '고루 비벼 먹는다.'
+          ]
+        },
+        {
+          name: '불닭소스 만두볶음',
+          desc: '냉동만두를 바삭하게 굽고 불닭소스로 볶아내는 매콤 한 접시',
+          time: '12분',
+          ingredients: ['닭가슴살만두', '불닭소스', '양파', '대파', '참기름'],
+          steps: [
+            '달군 팬에 기름을 두르고 냉동만두를 겉이 노릇해질 때까지 4~5분 굽는다.',
+            '물 2큰술을 넣고 뚜껑을 덮어 2분 쪄낸다.',
+            '뚜껑을 열고 채 썬 양파와 불닭소스 1.5큰술을 넣어 센 불에서 2분 볶는다.',
+            '참기름과 대파를 넣고 30초 더 볶아 마무리한다.'
+          ]
+        },
+        {
+          name: '치즈 계란 오믈렛',
+          desc: '우유를 넣어 부드럽게 만든 계란에 치즈를 채운 오믈렛',
+          time: '10분',
+          ingredients: ['계란', '치즈', '우유', '버터', '소금'],
+          steps: [
+            '계란 2개에 우유 2큰술, 소금 한 꼬집을 넣고 고루 푼다.',
+            '달군 팬에 버터를 녹이고 계란물을 부어 약불에서 가장자리부터 밀어 모은다.',
+            '가운데에 치즈를 올리고 반으로 접는다.',
+            '1분 더 익혀 치즈가 녹으면 접시에 담는다.'
+          ]
+        },
+        {
+          name: '간장 계란밥',
+          desc: '간장과 참기름, 계란프라이만으로 5분 만에 끝내는 기본 한 끼',
+          time: '5분',
+          ingredients: ['밥', '계란', '간장', '참기름', '대파'],
+          steps: [
+            '달군 팬에 기름을 두르고 계란을 노른자가 살아 있게 프라이한다.',
+            '따뜻한 밥에 참기름 1큰술과 간장 1큰술을 넣고 섞는다.',
+            '계란프라이를 올리고 송송 썬 대파를 뿌린다.',
+            '노른자를 터뜨려 고루 비벼 먹는다.'
+          ]
+        },
+        {
+          name: '버섯스프 치즈 리조또',
+          desc: '버섯스프에 밥과 치즈를 넣어 만드는 초간단 크리미 리조또',
+          time: '15분',
+          ingredients: ['밥', '버섯스프', '치즈', '양파', '버터', '후추'],
+          steps: [
+            '냄비에 버터를 녹이고 다진 양파를 투명해질 때까지 볶는다.',
+            '물 250ml와 버섯스프 가루를 넣고 잘 섞어 끓인다.',
+            '밥 한 공기를 넣고 약불에서 3분 끓여 걸쭉하게 만든다.',
+            '치즈를 넣어 녹이고 후추를 뿌려 마무리한다.'
+          ]
+        }
+      ];
+
+      // State
+      let items = [];
+      let selectedCategory = '전체';
+      let searchQuery = '';
+      let sortMode = 'expiresAsc';
+      let recipeFilter = 'all';
+      let evaluatedRecipes = [];
+
+      // Firebase 실시간 동기화 상태
+      let fbSdk = null;            // firebase-app / auth / database 모듈 (dynamic import)
+      let fbApp = null;
+      let fbAuth = null;
+      let fbDb = null;
+      let fbAuthed = false;
+      let fbSubscribed = false;
+      let fbGotSnapshot = false;
+      let fbError = '';            // 오류 배지 문구 (빈 문자열이면 정상)
+      let fbItemUnsub = null;
+      let fbConnUnsub = null;
+      let connecting = false;
+      let retryTimer = null;
+      let retryDelay = 3000;
+      let warnedPermission = false;
+      const pendingOps = new Map();   // id → { type: 'set', item } | { type: 'remove' } (아직 Firebase에 못 쓴 로컬 변경)
+      let isWriting = false;
+
+      // DOM
+      const el = {
+        syncBadge: document.getElementById('syncBadge'),
+        syncText: document.getElementById('syncText'),
+        tabFridge: document.getElementById('tabFridge'),
+        tabRecipes: document.getElementById('tabRecipes'),
+        viewFridge: document.getElementById('viewFridge'),
+        viewRecipes: document.getElementById('viewRecipes'),
+        statTotal: document.getElementById('statTotal'),
+        statSoon: document.getElementById('statSoon'),
+        statExpired: document.getElementById('statExpired'),
+        searchInput: document.getElementById('searchInput'),
+        sortSelect: document.getElementById('sortSelect'),
+        categoryChips: document.getElementById('categoryChips'),
+        itemList: document.getElementById('itemList'),
+        recipeFilterChips: document.getElementById('recipeFilterChips'),
+        recipeList: document.getElementById('recipeList'),
+        refreshBtn: document.getElementById('refreshBtn'),
+        openAddBtn: document.getElementById('openAddBtn'),
+        addModal: document.getElementById('addModal'),
+        closeModalBtn: document.getElementById('closeModalBtn'),
+        cancelAddBtn: document.getElementById('cancelAddBtn'),
+        addForm: document.getElementById('addForm'),
+        fName: document.getElementById('fName'),
+        fCategory: document.getElementById('fCategory'),
+        fQty: document.getElementById('fQty'),
+        fUnit: document.getElementById('fUnit'),
+        fExpires: document.getElementById('fExpires'),
+        recipeModal: document.getElementById('recipeModal'),
+        recipeModalTitle: document.getElementById('recipeModalTitle'),
+        recipeModalMeta: document.getElementById('recipeModalMeta'),
+        recipeModalBody: document.getElementById('recipeModalBody'),
+        closeRecipeBtn: document.getElementById('closeRecipeBtn'),
+        recipeDoneBtn: document.getElementById('recipeDoneBtn'),
+        toast: document.getElementById('toast')
+      };
+
+      let toastTimer = null;
+      function showToast(msg) {
+        el.toast.textContent = msg;
+        el.toast.classList.add('show');
+        clearTimeout(toastTimer);
+        toastTimer = setTimeout(() => el.toast.classList.remove('show'), 2200);
+      }
+
+      function setSyncStatus(mode, text) {
+        el.syncBadge.className = 'sync-badge' + (mode ? ' ' + mode : '');
+        el.syncText.textContent = text;
+      }
+
+      function normalizeItem(raw) {
+        return {
+          id: raw.id || (Date.now().toString(36) + Math.random().toString(36).slice(2, 7)),
+          name: String(raw.name || '').trim(),
+          category: String(raw.category || '기타'),
+          quantity: Number.isFinite(Number(raw.quantity)) ? Number(raw.quantity) : 1,
+          unit: String(raw.unit || '개'),
+          expiresAt: raw.expiresAt || '',
+          addedAt: raw.addedAt || new Date().toISOString()
+        };
+      }
+
+      function getDaysLeft(expiresAt) {
+        if (!expiresAt) return null;
+        const today = new Date();
+        today.setHours(0, 0, 0, 0);
+        const target = new Date(expiresAt + 'T00:00:00');
+        if (Number.isNaN(target.getTime())) return null;
+        return Math.round((target - today) / 86400000);
+      }
+
+      function getExpiryBadge(expiresAt) {
+        const d = getDaysLeft(expiresAt);
+        if (d === null) return { cls: 'badge-none', text: '기한 없음' };
+        if (d < 0) return { cls: 'badge-expired', text: `만료 (${Math.abs(d)}일 지남)` };
+        if (d === 0) return { cls: 'badge-expired', text: '오늘 만료' };
+        if (d <= 3) return { cls: 'badge-soon', text: `D-${d}` };
+        return { cls: 'badge-ok', text: `D-${d}` };
+      }
+
+      function escapeHtml(str) {
+        return String(str).replace(/[&<>"']/g, (m) => ({
+          '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
+        }[m]));
+      }
+
+      function saveFallbackLocal() {
+        try {
+          localStorage.setItem(FALLBACK_KEY, JSON.stringify({ items }));
+        } catch (_) {}
+      }
+
+      function loadFallbackLocal() {
+        try {
+          const raw = localStorage.getItem(FALLBACK_KEY);
+          if (!raw) return [];
+          const parsed = JSON.parse(raw);
+          return Array.isArray(parsed.items) ? parsed.items.map(normalizeItem).filter(x => x.name) : [];
+        } catch (_) {
+          return [];
+        }
+      }
+
+      /* ───────── Firebase RTDB 실시간 동기화 (fridgeShared/items) ─────────
+         · 익명 로그인(signInAnonymously) 후 fridgeShared/items 를 onValue 로 구독한다.
+         · 재료 하나를 추가/수정/삭제하면 그 재료의 키(fridgeShared/items/<id>)만
+           set/remove 해서, 다른 사람이 다른 재료를 고쳐도 덮어쓰지 않는다.
+         · 연결이 끊기거나 규칙이 없으면 이 기기(localStorage)에 저장하고 배지로 알린다.
+      ──────────────────────────────────────────────────────────────── */
+
+      function describeFbError(err) {
+        const code = String((err && (err.code || err.message)) || err || '').toLowerCase();
+        if (code.indexOf('permission_denied') !== -1 || code.indexOf('permission denied') !== -1) {
+          return {
+            kind: 'permission',
+            badge: 'error',
+            text: '권한 오류 — 규칙 확인',
+            toast: '아직 Firebase 규칙에 fridgeShared가 없어요. 이 기기에만 저장할게요.'
+          };
+        }
+        if (code.indexOf('network') !== -1 || code.indexOf('offline') !== -1 ||
+            code.indexOf('failed to fetch') !== -1 || code.indexOf('dynamically imported') !== -1 ||
+            code.indexOf('importing a module') !== -1) {
+          return {
+            kind: 'offline',
+            badge: 'fallback',
+            text: '오프라인 — 재연결 대기',
+            toast: '인터넷 연결을 기다리는 중이에요. 이 기기에 저장해 둘게요.'
+          };
+        }
+        return {
+          kind: 'error',
+          badge: 'error',
+          text: '연결 오류 — 재시도 중',
+          toast: 'Firebase 연결에 문제가 있어요. 다시 시도할게요.'
+        };
+      }
+
+      function normalizeRemoteItems(raw) {
+        const out = [];
+        if (!raw) return out;
+        if (Array.isArray(raw)) {
+          raw.forEach((v) => {
+            if (v && typeof v === 'object') {
+              const it = normalizeItem(v);
+              if (it.name) out.push(it);
+            }
+          });
+          return out;
+        }
+        if (typeof raw === 'object') {
+          Object.keys(raw).forEach((key) => {
+            const v = raw[key];
+            if (!v || typeof v !== 'object') return;
+            // RTDB 키를 정식 id 로 쓴다
+            const it = normalizeItem(Object.assign({}, v, { id: key }));
+            if (it.name) out.push(it);
+          });
+        }
+        return out;
+      }
+
+      function applyFromServer(raw) {
+        const remote = normalizeRemoteItems(raw);
+        const map = new Map(remote.map(it => [it.id, it]));
+        // 아직 Firebase에 쓰지 못한 내 변경(pendingOps)은 그 위에 덮어 화면이 깜빡이지 않게 한다
+        pendingOps.forEach((op, id) => {
+          if (op.type === 'remove') map.delete(id);
+          else map.set(id, op.item);
+        });
+        items = Array.from(map.values());
+        saveFallbackLocal();
+        renderAll();
+      }
+
+      function queueOp(id, op) {
+        const stored = op && op.type === 'set'
+          ? { type: 'set', item: Object.assign({}, op.item) }
+          : op;
+        pendingOps.set(id, stored);
+        saveFallbackLocal();
+        renderAll();
+        if (!fbError) flushPending();
+      }
+
+      async function flushPending() {
+        if (isWriting || fbError || !fbSdk || !fbAuthed || !fbDb) return;
+        if (pendingOps.size === 0) return;
+        isWriting = true;
+        try {
+          while (pendingOps.size > 0) {
+            const entry = pendingOps.entries().next().value;
+            const id = entry[0];
+            const op = entry[1];
+            setSyncStatus('saving', '저장 중...');
+            try {
+              const childRef = fbSdk.ref(fbDb, ITEMS_PATH + '/' + id);
+              if (op.type === 'remove') await fbSdk.remove(childRef);
+              else await fbSdk.set(childRef, op.item);
+            } catch (err) {
+              console.warn('[flushPending] Firebase 저장 실패:', err);
+              const info = describeFbError(err);
+              fbError = info.text;
+              setSyncStatus(info.badge, info.text);
+              if (info.kind === 'permission') warnedPermission = true;
+              showToast(info.toast);
+              scheduleRetry(info.kind === 'permission' ? 15000 : 3000);
+              return;
+            }
+            if (pendingOps.get(id) === op) pendingOps.delete(id);
+          }
+          if (!fbError) setSyncStatus('', '실시간 동기화됨');
+        } finally {
+          isWriting = false;
+        }
+      }
+
+      function scheduleRetry(delay) {
+        clearTimeout(retryTimer);
+        retryTimer = setTimeout(() => { connectFirebase(); }, delay);
+      }
+
+      async function connectFirebase() {
+        if (connecting) return;
+        connecting = true;
+        try {
+          if (!fbGotSnapshot && !fbError) setSyncStatus('saving', '연결 중...');
+
+          if (!fbSdk) {
+            const mods = await Promise.all([
+              import(FB_SDK_BASE + 'firebase-app.js'),
+              import(FB_SDK_BASE + 'firebase-auth.js'),
+              import(FB_SDK_BASE + 'firebase-database.js')
+            ]);
+            fbSdk = {
+              initializeApp: mods[0].initializeApp,
+              getAuth: mods[1].getAuth,
+              signInAnonymously: mods[1].signInAnonymously,
+              getDatabase: mods[2].getDatabase,
+              ref: mods[2].ref,
+              onValue: mods[2].onValue,
+              set: mods[2].set,
+              remove: mods[2].remove
+            };
+          }
+
+          if (!fbApp) {
+            fbApp = fbSdk.initializeApp(FB_CONFIG);
+            fbAuth = fbSdk.getAuth(fbApp);
+            fbDb = fbSdk.getDatabase(fbApp);
+          }
+
+          if (!fbAuthed) {
+            await fbSdk.signInAnonymously(fbAuth);
+            fbAuthed = true;
+          }
+
+          if (!fbSubscribed) {
+            if (fbConnUnsub) { try { fbConnUnsub(); } catch (_) {} fbConnUnsub = null; }
+            try {
+              fbConnUnsub = fbSdk.onValue(fbSdk.ref(fbDb, '.info/connected'), (snap) => {
+                const online = snap.val() === true;
+                if (!online) {
+                  setSyncStatus('fallback', '오프라인 — 재연결 대기');
+                } else if (!fbError) {
+                  setSyncStatus('', fbGotSnapshot ? '실시간 동기화됨' : '연결됨');
+                }
+              });
+            } catch (_) {}
+
+            if (fbItemUnsub) { try { fbItemUnsub(); } catch (_) {} fbItemUnsub = null; }
+            fbItemUnsub = fbSdk.onValue(
+              fbSdk.ref(fbDb, ITEMS_PATH),
+              (snap) => {
+                fbError = '';
+                fbGotSnapshot = true;
+                retryDelay = 3000;
+                clearTimeout(retryTimer);
+                applyFromServer(snap.val());
+                if (!isWriting && pendingOps.size === 0) setSyncStatus('', '실시간 동기화됨');
+                flushPending();
+              },
+              (err) => {
+                console.warn('[fridge] 실시간 구독 오류:', err);
+                const info = describeFbError(err);
+                fbError = info.text;
+                fbSubscribed = false;
+                if (fbItemUnsub) { try { fbItemUnsub(); } catch (_) {} fbItemUnsub = null; }
+                setSyncStatus(info.badge, info.text);
+                if (info.kind === 'permission') {
+                  if (!warnedPermission) { warnedPermission = true; showToast(info.toast); }
+                } else {
+                  showToast(info.toast);
+                }
+                scheduleRetry(info.kind === 'permission' ? 15000 : retryDelay);
+                retryDelay = Math.min(retryDelay * 2, 30000);
+              }
+            );
+            fbSubscribed = true;
+            if (!fbGotSnapshot) setSyncStatus('saving', '불러오는 중...');
+          } else {
+            if (fbError) fbError = '';
+            await flushPending();
+          }
+        } catch (err) {
+          console.warn('[fridge] Firebase 연결 실패:', err);
+          const info = describeFbError(err);
+          fbError = info.text;
+          setSyncStatus(info.badge, info.text);
+          if (info.kind === 'permission') {
+            if (!warnedPermission) { warnedPermission = true; showToast(info.toast); }
+            scheduleRetry(15000);
+          } else {
+            showToast(info.toast);
+            scheduleRetry(retryDelay);
+            retryDelay = Math.min(retryDelay * 2, 30000);
+          }
+        } finally {
+          connecting = false;
+        }
+      }
+
+      function manualRefresh() {
+        retryDelay = 3000;
+        clearTimeout(retryTimer);
+        if (fbSdk && fbAuthed && fbSubscribed && !fbError) {
+          flushPending();
+          setSyncStatus('', '실시간 동기화됨');
+          showToast('실시간으로 동기화되고 있어요');
+        } else {
+          fbError = '';
+          connectFirebase();
+        }
+      }
+
+      function renderCategoryChips() {
+        el.categoryChips.innerHTML = CATEGORIES.map(cat => `
+          <button type="button" class="chip ${cat === selectedCategory ? 'active' : ''}" data-cat="${escapeHtml(cat)}">
+            ${escapeHtml(cat)}
+          </button>
+        `).join('');
+      }
+
+      function renderStats() {
+        let soon = 0;
+        let expired = 0;
+        items.forEach(item => {
+          const d = getDaysLeft(item.expiresAt);
+          if (d === null) return;
+          if (d <= 0) expired++;
+          else if (d <= 3) soon++;
+        });
+        el.statTotal.textContent = String(items.length);
+        el.statSoon.textContent = String(soon);
+        el.statExpired.textContent = String(expired);
+      }
+
+      function getFilteredItems() {
+        const q = searchQuery.trim().toLowerCase();
+        const filtered = items.filter(item => {
+          const catOk = selectedCategory === '전체' || item.category === selectedCategory;
+          const qOk = !q || item.name.toLowerCase().includes(q) || item.category.toLowerCase().includes(q);
+          return catOk && qOk;
+        });
+
+        filtered.sort((a, b) => {
+          if (sortMode === 'nameAsc') return a.name.localeCompare(b.name, 'ko');
+          if (sortMode === 'addedDesc') return (b.addedAt || '').localeCompare(a.addedAt || '');
+          const da = getDaysLeft(a.expiresAt);
+          const db = getDaysLeft(b.expiresAt);
+          const va = da === null ? 99999 : da;
+          const vb = db === null ? 99999 : db;
+          if (va !== vb) return va - vb;
+          return a.name.localeCompare(b.name, 'ko');
+        });
+
+        return filtered;
+      }
+
+      function renderItems() {
+        const list = getFilteredItems();
+        if (list.length === 0) {
+          el.itemList.innerHTML = `
+            <div class="empty-state">
+              표시할 재료가 없어요.<br />
+              아래 <strong>+ 재료 추가</strong> 버튼을 눌러 등록해 보세요.
+            </div>
+          `;
+          return;
+        }
+
+        el.itemList.innerHTML = list.map(item => {
+          const badge = getExpiryBadge(item.expiresAt);
+          const expText = item.expiresAt ? `유통기한 ${escapeHtml(item.expiresAt)}` : '유통기한 미입력';
+          return `
+            <article class="card" data-id="${escapeHtml(item.id)}">
+              <div class="item-head">
+                <div class="item-name-wrap">
+                  <div class="item-name">${escapeHtml(item.name)}</div>
+                  <div class="item-meta">
+                    <span class="badge badge-cat">${escapeHtml(item.category)}</span>
+                    <span class="badge ${badge.cls}">${escapeHtml(badge.text)}</span>
+                    <span>${expText}</span>
+                  </div>
+                </div>
+              </div>
+              <div class="item-actions">
+                <div class="qty-control">
+                  <button type="button" class="icon-btn" data-action="dec" aria-label="수량 감소">−</button>
+                  <span class="qty-text">${escapeHtml(formatQty(item.quantity))}${escapeHtml(item.unit)}</span>
+                  <button type="button" class="icon-btn" data-action="inc" aria-label="수량 증가">+</button>
+                </div>
+                <button type="button" class="del-btn" data-action="del">삭제</button>
+              </div>
+            </article>
+          `;
+        }).join('');
+      }
+
+      function formatQty(num) {
+        return Number.isInteger(num) ? String(num) : num.toFixed(1).replace(/\.0$/, '');
+      }
+
+      function normalizeName(str) {
+        return String(str || '').replace(/\s+/g, '').toLowerCase();
+      }
+
+      const DERIVATIVE_MARKERS = [
+        '스프', '소스', '드레싱', '시럽', '잼', '버터', '마요',
+        '가루', '분말', '파우더', '즙', '장', '오일', '기름', '젓'
+      ];
+
+      function isIngredientMatch(own, target) {
+        if (!own || !target) return false;
+        if (own === target) return true;
+
+        for (const marker of DERIVATIVE_MARKERS) {
+          const ownHas = own.includes(marker);
+          const targetHas = target.includes(marker);
+          if (ownHas !== targetHas) return false;
+        }
+
+        if (own.length < 2 || target.length < 2) return false;
+        return own.includes(target) || target.includes(own);
+      }
+
+      function renderRecipes() {
+        const ownedNames = items.map(i => normalizeName(i.name)).filter(Boolean);
+
+        const evaluated = RECIPES.map(r => {
+          const have = [];
+          const missing = [];
+          r.ingredients.forEach(ing => {
+            const target = normalizeName(ing);
+            const matched = ownedNames.some(own => isIngredientMatch(own, target));
+            if (matched) have.push(ing);
+            else missing.push(ing);
+          });
+          const rate = Math.round((have.length / r.ingredients.length) * 100);
+          return { ...r, have, missing, rate };
+        }).filter(r => {
+          if (recipeFilter === 'match') return r.have.length > 0;
+          if (recipeFilter === 'ready') return r.missing.length === 0;
+          return true;
+        }).sort((a, b) => b.rate - a.rate || a.missing.length - b.missing.length);
+
+        evaluatedRecipes = evaluated;
+
+        if (evaluated.length === 0) {
+          el.recipeList.innerHTML = `
+            <div class="empty-state">
+              조건에 맞는 추천 요리가 없어요.<br />
+              보유 재료를 더 추가하거나 필터를 변경해 보세요.
+            </div>
+          `;
+          return;
+        }
+
+        el.recipeList.innerHTML = evaluated.map((r, idx) => `
+          <article class="card recipe-card" role="button" tabindex="0" data-recipe-idx="${idx}" aria-label="${escapeHtml(r.name)} 요리법 보기">
+            <div class="recipe-top">
+              <h3 class="recipe-title">${escapeHtml(r.name)}</h3>
+              <span class="match-pill ${r.rate === 100 ? 'full' : ''}">일치 ${r.rate}%</span>
+            </div>
+            <p class="recipe-desc">${escapeHtml(r.desc)}</p>
+            <div class="ing-group">
+              <span class="ing-label">보유</span>
+              ${r.have.length
+                ? r.have.map(i => `<span class="ing-tag ing-have">${escapeHtml(i)}</span>`).join('')
+                : '<span style="color:var(--text-sub)">없음</span>'}
+            </div>
+            <div class="ing-group">
+              <span class="ing-label">부족</span>
+              ${r.missing.length
+                ? r.missing.map(i => `<span class="ing-tag ing-miss">${escapeHtml(i)}</span>`).join('')
+                : '<span class="ing-tag ing-have">모두 있음!</span>'}
+            </div>
+            <div class="recipe-foot">
+              <span class="recipe-time">조리시간 ${escapeHtml(r.time)}</span>
+              <span class="recipe-more">요리법 보기 ›</span>
+            </div>
+          </article>
+        `).join('');
+      }
+
+      function openRecipeModal(recipe) {
+        if (!recipe) return;
+        el.recipeModalTitle.textContent = recipe.name;
+        el.recipeModalMeta.innerHTML = `
+          <span class="rm-pill rm-pill-time">조리시간 ${escapeHtml(recipe.time)}</span>
+          <span class="rm-pill rm-pill-match ${recipe.rate === 100 ? 'full' : ''}">재료 일치 ${recipe.rate}%</span>
+        `;
+
+        const orderedIngredients = recipe.have.concat(recipe.missing);
+        const ingHtml = orderedIngredients.map(ing => {
+          const has = recipe.have.indexOf(ing) !== -1;
+          return `
+            <li class="rm-ing ${has ? 'have' : 'miss'}">
+              <span class="rm-badge">${has ? '보유' : '부족'}</span>${escapeHtml(ing)}
+            </li>
+          `;
+        }).join('');
+
+        const stepHtml = recipe.steps.map((step, i) => `
+          <li class="rm-step">
+            <span class="rm-step-num" aria-hidden="true">${i + 1}</span>
+            <span class="rm-step-text">${escapeHtml(step)}</span>
+          </li>
+        `).join('');
+
+        el.recipeModalBody.innerHTML = `
+          <p class="rm-desc">${escapeHtml(recipe.desc)}</p>
+          <section class="rm-sec">
+            <h3 class="rm-sec-title">재료 <span class="rm-count">보유 ${recipe.have.length} · 부족 ${recipe.missing.length}</span></h3>
+            <ul class="rm-ings">${ingHtml}</ul>
+          </section>
+          <section class="rm-sec">
+            <h3 class="rm-sec-title">조리 순서 <span class="rm-count">${recipe.steps.length}단계</span></h3>
+            <ol class="rm-steps">${stepHtml}</ol>
+          </section>
+        `;
+
+        el.recipeModal.classList.remove('hidden');
+        document.body.classList.add('modal-open');
+        const sheet = el.recipeModal.querySelector('.modal-sheet');
+        if (sheet) sheet.scrollTop = 0;
+      }
+
+      function closeRecipeModal() {
+        el.recipeModal.classList.add('hidden');
+        document.body.classList.remove('modal-open');
+      }
+
+      function renderAll() {
+        renderStats();
+        renderCategoryChips();
+        renderItems();
+        renderRecipes();
+      }
+
+      // Events
+      el.tabFridge.addEventListener('click', () => {
+        el.tabFridge.classList.add('active');
+        el.tabRecipes.classList.remove('active');
+        el.viewFridge.classList.remove('hidden');
+        el.viewRecipes.classList.add('hidden');
+      });
+
+      el.tabRecipes.addEventListener('click', () => {
+        el.tabRecipes.classList.add('active');
+        el.tabFridge.classList.remove('active');
+        el.viewRecipes.classList.remove('hidden');
+        el.viewFridge.classList.add('hidden');
+        renderRecipes();
+      });
+
+      el.searchInput.addEventListener('input', (e) => {
+        searchQuery = e.target.value;
+        renderItems();
+      });
+
+      el.sortSelect.addEventListener('change', (e) => {
+        sortMode = e.target.value;
+        renderItems();
+      });
+
+      el.categoryChips.addEventListener('click', (e) => {
+        const btn = e.target.closest('[data-cat]');
+        if (!btn) return;
+        selectedCategory = btn.dataset.cat;
+        renderCategoryChips();
+        renderItems();
+      });
+
+      el.recipeFilterChips.addEventListener('click', (e) => {
+        const btn = e.target.closest('[data-rfilter]');
+        if (!btn) return;
+        recipeFilter = btn.dataset.rfilter;
+        Array.from(el.recipeFilterChips.querySelectorAll('.chip')).forEach(c => {
+          c.classList.toggle('active', c === btn);
+        });
+        renderRecipes();
+      });
+
+      el.recipeList.addEventListener('click', (e) => {
+        const card = e.target.closest('[data-recipe-idx]');
+        if (!card) return;
+        const idx = Number(card.dataset.recipeIdx);
+        openRecipeModal(evaluatedRecipes[idx]);
+      });
+
+      el.recipeList.addEventListener('keydown', (e) => {
+        if (e.key !== 'Enter' && e.key !== ' ') return;
+        const card = e.target.closest('[data-recipe-idx]');
+        if (!card) return;
+        e.preventDefault();
+        const idx = Number(card.dataset.recipeIdx);
+        openRecipeModal(evaluatedRecipes[idx]);
+      });
+
+      el.closeRecipeBtn.addEventListener('click', closeRecipeModal);
+      el.recipeDoneBtn.addEventListener('click', closeRecipeModal);
+      el.recipeModal.addEventListener('click', (e) => {
+        if (e.target === el.recipeModal) closeRecipeModal();
+      });
+      document.addEventListener('keydown', (e) => {
+        if (e.key === 'Escape' && !el.recipeModal.classList.contains('hidden')) closeRecipeModal();
+      });
+
+      el.itemList.addEventListener('click', (e) => {
+        const btn = e.target.closest('[data-action]');
+        if (!btn) return;
+        const card = btn.closest('[data-id]');
+        if (!card) return;
+        const id = card.dataset.id;
+        const idx = items.findIndex(x => x.id === id);
+        if (idx === -1) return;
+
+        const action = btn.dataset.action;
+        if (action === 'inc') {
+          items[idx].quantity = Math.round((items[idx].quantity + 1) * 10) / 10;
+          queueOp(id, { type: 'set', item: items[idx] });
+        } else if (action === 'dec') {
+          const next = Math.round((items[idx].quantity - 1) * 10) / 10;
+          if (next <= 0) {
+            items.splice(idx, 1);
+            showToast('수량이 0이 되어 삭제했어요');
+            queueOp(id, { type: 'remove' });
+          } else {
+            items[idx].quantity = next;
+            queueOp(id, { type: 'set', item: items[idx] });
+          }
+        } else if (action === 'del') {
+          items.splice(idx, 1);
+          showToast('재료를 삭제했어요');
+          queueOp(id, { type: 'remove' });
+        }
+      });
+
+      el.refreshBtn.addEventListener('click', () => {
+        manualRefresh();
+      });
+
+      function openModal() {
+        el.addModal.classList.remove('hidden');
+        setTimeout(() => el.fName.focus(), 50);
+      }
+
+      function closeModal() {
+        el.addModal.classList.add('hidden');
+        el.addForm.reset();
+        el.fQty.value = '1';
+      }
+
+      el.openAddBtn.addEventListener('click', openModal);
+      el.closeModalBtn.addEventListener('click', closeModal);
+      el.cancelAddBtn.addEventListener('click', closeModal);
+      el.addModal.addEventListener('click', (e) => {
+        if (e.target === el.addModal) closeModal();
+      });
+
+      el.addForm.addEventListener('submit', (e) => {
+        e.preventDefault();
+        const name = el.fName.value.trim();
+        if (!name) return;
+
+        const newItem = normalizeItem({
+          id: Date.now().toString(36) + Math.random().toString(36).slice(2, 7),
+          name,
+          category: el.fCategory.value,
+          quantity: Number(el.fQty.value) || 1,
+          unit: el.fUnit.value,
+          expiresAt: el.fExpires.value || '',
+          addedAt: new Date().toISOString()
+        });
+
+        items.unshift(newItem);
+        closeModal();
+        queueOp(newItem.id, { type: 'set', item: newItem });
+        showToast(`'${name}' 추가했어요`);
+      });
+
+      // Init — 이 기기에 저장된 임시 사본을 먼저 그리고 Firebase 실시간 구독을 시작한다
+      items = loadFallbackLocal();
+      renderAll();
+      setSyncStatus('saving', '연결 중...');
+      connectFirebase();
+
+      window.addEventListener('online', () => {
+        if (fbError) { retryDelay = 3000; clearTimeout(retryTimer); connectFirebase(); }
+      });
+      document.addEventListener('visibilitychange', () => {
+        if (document.visibilityState === 'visible' && fbError) {
+          retryDelay = 3000; clearTimeout(retryTimer); connectFirebase();
+        }
+      });
+    })();
+  </script>
+</body>
+</html>
