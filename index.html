@@ -925,11 +925,12 @@
       };
       const FB_SDK_BASE = 'https://www.gstatic.com/firebasejs/11.6.1/';
       const ITEMS_PATH = 'fridgeShared/items';
+      const RECIPES_PATH = 'fridgeShared/recipes';
       const FALLBACK_KEY = 'fridge_web_fallback_v1';
 
       const CATEGORIES = ['전체', '채소', '육류', '해산물', '유제품/계란', '양념/소스', '냉동/가공', '기타'];
 
-      const RECIPES = [
+      const DEFAULT_RECIPES = [
         {
           name: '계란볶음밥',
           desc: '찬밥과 계란, 대파만 있으면 10분 만에 끝나는 한 끼',
@@ -1207,6 +1208,271 @@
             '밥 200g(한 공기)을 넣고 약불에서 3분 끓여 걸쭉하게 만든다.',
             '치즈 40g을 넣어 녹이고 후추 0.5g을 뿌려 마무리한다.'
           ]
+        },
+
+        {
+          name: '명란마요 계란덮밥',
+          desc: '따뜻한 밥 위에 명란마요와 반숙 계란을 올린 짭짤한 덮밥',
+          time: '10분',
+          ingredients: ['밥', '명란마요', '계란', '냉동대파', '참기름', '재래김'],
+          steps: [
+            '프라이팬에 올리브유 5ml를 두르고 계란 1개(약 50g)를 반숙으로 부칩니다.',
+            '그릇에 밥 210g을 담고 냉동대파 10g, 명란마요 25g, 참기름 5ml를 올립니다.',
+            '반숙 계란을 얹고 잘게 부순 재래김 2g을 뿌려 섞어 먹습니다.'
+          ]
+        },
+        {
+          name: '연어스테이크 레몬버터구이',
+          desc: '버터와 레몬즙으로 감칠맛을 살린 담백한 연어 구이',
+          time: '15분',
+          ingredients: ['연어스테이크용', '버터', '레몬즙', '허브솔트', '다진마늘냉동', '올리브유'],
+          steps: [
+            '연어스테이크용 1조각(약 150g) 양면에 허브솔트 2g을 뿌립니다.',
+            '팬에 올리브유 10ml를 달궈 연어를 껍질 쪽부터 4분간 굽고 뒤집어 2분 더 굽습니다.',
+            '불을 줄이고 버터 15g, 다진마늘냉동 8g, 레몬즙 10ml를 넣어 끼얹으며 1분간 마무리합니다.'
+          ]
+        },
+        {
+          name: '베이컨 카이피라 볶음',
+          desc: '짭짤한 베이컨과 아삭한 카이피라를 빠르게 볶은 반찬',
+          time: '10분',
+          ingredients: ['베이컨', '카이피라', '다진마늘냉동', '간장', '참깨'],
+          steps: [
+            '베이컨 60g을 한입 크기로 자르고 카이피라 80g은 먹기 좋게 찢습니다.',
+            '팬에 베이컨과 다진마늘냉동 5g을 넣고 2분간 볶아 기름을 냅니다.',
+            '카이피라와 간장 8ml를 넣고 1분간 숨만 죽인 뒤 참깨 2g을 뿌립니다.'
+          ]
+        },
+        {
+          name: '고추참치 만두전골',
+          desc: '육수용링과 고추참치캔으로 얼큰하게 끓인 만두 한 그릇',
+          time: '15분',
+          ingredients: ['닭가슴살만두', '고추참치캔', '육수용링', '냉동대파', '국간장'],
+          steps: [
+            '냄비에 물 500ml와 육수용링 1개(약 8g)를 넣고 끓입니다.',
+            '닭가슴살만두 6개(약 180g)와 고추참치캔 100g을 넣고 5분간 끓입니다.',
+            '냉동대파 15g과 국간장 5ml로 간을 맞춰 마무리합니다.'
+          ]
+        },
+        {
+          name: '짜파게티소스 베이컨볶음밥',
+          desc: '짜파게티만능소스와 베이컨이 어우러진 진한 볶음밥',
+          time: '12분',
+          ingredients: ['밥', '짜파게티만능소스', '베이컨', '볶음밥용야채', '계란', '참기름'],
+          steps: [
+            '팬에 베이컨 50g과 볶음밥용야채 80g을 넣고 3분간 볶습니다.',
+            '계란 1개(약 50g)를 넣어 스크램블한 뒤 밥 210g을 넣고 볶습니다.',
+            '짜파게티만능소스 35g과 참기름 5ml를 섞어 1분간 볶아냅니다.'
+          ]
+        },
+        {
+          name: '불닭 눈꽃치즈 토스트',
+          desc: '매콤한 불닭소스와 고소한 치즈가 녹아내리는 간식',
+          time: '8분',
+          ingredients: ['식빵', '불닭소스', '눈꽃치즈', '버터', '토스트소스'],
+          steps: [
+            '식빵 2장(약 80g) 한 면에 버터 10g을 바르고 팬에서 앞뒤로 1분씩 굽습니다.',
+            '토스트소스 15g과 불닭소스 8g을 섞어 식빵 위에 펴 바릅니다.',
+            '눈꽃치즈 40g을 올리고 뚜껑을 덮어 치즈가 녹을 때까지 2분간 익힙니다.'
+          ]
+        },
+        {
+          name: '멸치볶음 주먹밥',
+          desc: '멸치볶음과 참기름으로 고소하게 뭉친 간편 주먹밥',
+          time: '10분',
+          ingredients: ['밥', '멸치볶음', '참기름', '마요네즈', '참깨', '재래김'],
+          steps: [
+            '볼에 밥 220g, 멸치볶음 30g, 마요네즈 10g, 참기름 8ml를 넣습니다.',
+            '참깨 3g을 넣고 고루 섞은 뒤 한입 크기로 뭉칩니다.',
+            '재래김 3g을 감싸거나 잘게 부숴 겉에 묻힙니다.'
+          ]
+        },
+        {
+          name: '두유 들깨 소면',
+          desc: '두유와 들깨가루로 만든 고소하고 진한 냉·온면',
+          time: '12분',
+          ingredients: ['소면', '두유', '들깨가루', '국간장', '소금', '참깨'],
+          steps: [
+            '끓는 물 800ml에 소면 100g을 넣고 4분간 삶은 뒤 찬물에 헹궈 물기를 뺍니다.',
+            '냄비에 두유 300ml, 들깨가루 25g, 국간장 8ml, 소금 2g을 넣고 약불에서 2분간 데웁니다.',
+            '면 위에 국물을 붓고 참깨 2g을 올립니다.'
+          ]
+        },
+        {
+          name: '오이지 냉국수',
+          desc: '새콤달콤한 오이지 국물에 말아 먹는 개운한 소면',
+          time: '12분',
+          ingredients: ['소면', '오이지', '식초', '설탕', '다진마늘냉동', '참기름'],
+          steps: [
+            '끓는 물 800ml에 소면 100g을 삶아 찬물에 헹궈 둡니다.',
+            '오이지 60g을 얇게 썰고, 물 350ml에 식초 25ml, 설탕 15g, 다진마늘냉동 5g을 섞습니다.',
+            '면과 오이지를 담고 국물을 부은 뒤 참기름 5ml를 두릅니다.'
+          ]
+        },
+        {
+          name: '깍두기 참치 볶음밥',
+          desc: '아삭한 깍두기와 참치캔이 조화로운 매콤고소 볶음밥',
+          time: '12분',
+          ingredients: ['밥', '깍두기', '참치캔', '고추장', '참기름', '계란'],
+          steps: [
+            '깍두기 70g을 잘게 다지고 참치캔 100g은 기름을 10ml만 남기고 따라냅니다.',
+            '팬에 참치 기름과 고추장 12g을 볶다가 깍두기, 참치, 밥 210g을 넣어 4분간 볶습니다.',
+            '참기름 8ml를 두르고 옆에서 계란 1개(약 50g)를 부쳐 함께 담습니다.'
+          ]
+        },
+        {
+          name: '당면 간장 잡채풍 볶음',
+          desc: '불린 당면에 양파와 간장 양념으로 볶아낸 쫄깃한 반찬',
+          time: '15분',
+          ingredients: ['당면', '양파', '양조간장', '설탕', '참기름', '다진마늘냉동'],
+          steps: [
+            '당면 80g을 따뜻한 물 500ml에 10분간 불린 뒤 물기를 뺍니다.',
+            '양파 60g을 채 썰고 팬에 올리브유 10ml를 둘러 볶습니다.',
+            '당면, 다진마늘냉동 5g, 양조간장 20ml, 설탕 8g, 참기름 10ml를 넣고 3분간 볶습니다.'
+          ]
+        },
+        {
+          name: '양념치킨소스 만두강정',
+          desc: '바삭하게 구운 닭가슴살만두에 양념치킨소스를 코팅한 안주',
+          time: '12분',
+          ingredients: ['닭가슴살만두', '양념치킨소스', '케첩', '참깨', '올리브유'],
+          steps: [
+            '팬에 올리브유 12ml를 두르고 닭가슴살만두 7개(약 210g)를 노릇하게 굽습니다.',
+            '다른 팬에 양념치킨소스 40g과 케첩 10g을 넣고 약불에서 1분간 끓입니다.',
+            '구운 만두를 넣어 버무린 뒤 참깨 3g을 뿌립니다.'
+          ]
+        },
+        {
+          name: '스리라차 계란 샌드위치',
+          desc: '매콤새콤한 스리라차 마요 계란샐러드를 채운 샌드위치',
+          time: '12분',
+          ingredients: ['식빵', '계란', '마요네즈', '스리라차소스', '피클', '소금'],
+          steps: [
+            '물 600ml에 계란 2개(약 100g)를 넣고 11분간 삶아 식힌 뒤 으깹니다.',
+            '다진 피클 20g, 마요네즈 25g, 스리라차소스 8g, 소금 1g을 섞어 속을 만듭니다.',
+            '식빵 2장 사이에 속을 가득 채워 반으로 자릅니다.'
+          ]
+        },
+        {
+          name: '머스타드 베이컨 양파볶음',
+          desc: '홀그레인 머스타드와 단짠 양파가 어우러진 짭짤한 볶음',
+          time: '10분',
+          ingredients: ['베이컨', '양파', '머스타드홀소스', '꿀', '후추'],
+          steps: [
+            '양파 80g을 채 썰고 베이컨 60g은 3cm 길이로 자릅니다.',
+            '팬에 베이컨을 먼저 2분간 볶다가 양파를 넣고 투명해질 때까지 3분간 볶습니다.',
+            '머스타드홀소스 15g, 꿀 8g, 후추 1g을 넣고 빠르게 섞어냅니다.'
+          ]
+        },
+        {
+          name: '냉동새우튀김 우동후레이크 덮밥',
+          desc: '바삭한 새우튀김과 간장 달걀물로 감싼 가츠동 스타일 덮밥',
+          time: '12분',
+          ingredients: ['냉동새우튀김', '밥', '계란', '양조간장', '맛술', '우동후레이크'],
+          steps: [
+            '냉동새우튀김 3개(약 120g)를 에어프라이어나 기름 150ml로 바삭하게 조리합니다.',
+            '팬에 물 100ml, 양조간장 15ml, 맛술 15ml를 끓이고 풀어둔 계란 1개(약 50g)를 붓습니다.',
+            '밥 210g 위에 달걀물을 얹고 새우튀김과 우동후레이크 5g을 올립니다.'
+          ]
+        },
+        {
+          name: '건포도 땅콩버터 토스트',
+          desc: '고소한 땅콩버터와 쫀득한 건포도가 올라간 든든한 아침',
+          time: '5분',
+          ingredients: ['식빵', '땅콩버터', '건포도', '꿀', '버터'],
+          steps: [
+            '식빵 2장(약 80g)을 팬에 버터 8g을 녹여 노릇하게 굽습니다.',
+            '땅콩버터 25g을 골고루 펴 바릅니다.',
+            '건포도 15g을 올리고 꿀 5g을 둘러 마무리합니다.'
+          ]
+        },
+        {
+          name: '냉동블루베리 요거트볼 스타일 두유스무디',
+          desc: '블루베리와 알룰로스로 단맛을 낸 산뜻한 두유 음료',
+          time: '5분',
+          ingredients: ['냉동블루베리', '두유', '알룰로스', '레몬즙'],
+          steps: [
+            '믹서에 냉동블루베리 100g과 두유 220ml를 넣습니다.',
+            '알룰로스 12g과 레몬즙 5ml를 추가합니다.',
+            '곱게 갈아 컵에 담아 마십니다.'
+          ]
+        },
+        {
+          name: '새우젓 계란찜',
+          desc: '새우젓으로 깔끔한 감칠맛을 낸 포슬포슬한 뚝배기 계란찜',
+          time: '12분',
+          ingredients: ['계란', '새우젓', '냉동대파', '참기름', '참깨'],
+          steps: [
+            '계란 3개(약 150g)를 풀고 물 180ml와 새우젓 8g을 넣어 잘 섞습니다.',
+            '냄비나 뚝배기에 붓고 중약불에서 저어가며 몽글몽글해질 때까지 익힙니다.',
+            '냉동대파 10g, 참기름 5ml, 참깨 2g을 올려 뚜껑을 덮고 2분간 뜸을 들입니다.'
+          ]
+        },
+        {
+          name: '김치 굴소스 볶음우동풍 소면',
+          desc: '굴소스와 김치로 감칠맛을 끌어올린 비빔 소면',
+          time: '12분',
+          ingredients: ['소면', '김치', '굴소스', '식초', '참기름', '참깨'],
+          steps: [
+            '끓는 물 800ml에 소면 100g을 삶아 찬물에 헹군 뒤 물기를 뺍니다.',
+            '김치 70g을 잘게 썰고 굴소스 12g, 식초 8ml, 참기름 10ml를 섞어 양념장을 만듭니다.',
+            '면과 김치, 양념장을 고루 비벼 참깨 2g을 뿌립니다.'
+          ]
+        },
+        {
+          name: '초코시럽 우유 프렌치토스트',
+          desc: '달콤한 계란물에 적셔 구운 뒤 초코시럽을 뿌린 디저트 토스트',
+          time: '10분',
+          ingredients: ['식빵', '계란', '우유', '버터', '초코시럽', '설탕'],
+          steps: [
+            '볼에 계란 1개(약 50g), 우유 60ml, 설탕 5g을 넣고 고루 풉니다.',
+            '식빵 2장(약 80g)을 양면에 적신 뒤 버터 12g을 두른 팬에서 앞뒤로 2분씩 굽습니다.',
+            '접시에 담고 초코시럽 15g을 뿌려 마무리합니다.'
+          ]
+        },
+        {
+          name: '와사비 마요 참치 비빔밥',
+          desc: '알싸한 와사비마요와 참치, 재래김이 어우러진 깔끔한 덮밥',
+          time: '10분',
+          ingredients: ['밥', '참치캔', '마요네즈', '와사비', '간장', '재래김'],
+          steps: [
+            '참치캔 100g의 기름을 빼고 마요네즈 20g, 와사비 3g, 간장 5ml를 섞습니다.',
+            '그릇에 밥 210g을 담고 양념한 참치를 올립니다.',
+            '재래김 3g을 잘게 부숴 뿌립니다.'
+          ]
+        },
+        {
+          name: '다시마 육수 라면전골',
+          desc: '다시마와 고춧가루로 깊은 맛을 낸 든든한 라면 냄비 요리',
+          time: '12분',
+          ingredients: ['라면', '다시마', '고춧가루', '양파', '냉동대파', '계란'],
+          steps: [
+            '냄비에 물 550ml와 다시마 1조각(약 5g)을 넣고 5분간 우린 뒤 건집니다.',
+            '채 썬 양파 50g, 라면 스프, 고춧가루 5g, 면 110g을 넣고 3분간 끓입니다.',
+            '냉동대파 15g과 계란 1개(약 50g)를 넣어 1분 더 익힙니다.'
+          ]
+        },
+        {
+          name: '만능초 양파 피클무침',
+          desc: '만능초와 저당키위드레싱으로 상큼하게 버무린 곁들임 샐러드',
+          time: '7분',
+          ingredients: ['양파', '만능초', '저당키위드레싱', '피클', '참깨'],
+          steps: [
+            '양파 70g을 얇게 슬라이스하고 피클 30g도 한입 크기로 썹니다.',
+            '만능초 20ml와 저당키위드레싱 15g을 섞어 드레싱을 만듭니다.',
+            '양파와 피클에 부어 버무린 뒤 참깨 2g을 뿌립니다.'
+          ]
+        },
+        {
+          name: '호두 꿀 치즈 크래커식 토스트',
+          desc: '바삭하게 구운 식빵에 치즈, 호두, 꿀을 올린 간단한 티타임 메뉴',
+          time: '7분',
+          ingredients: ['식빵', '치즈', '호두', '꿀', '버터'],
+          steps: [
+            '식빵 1장(약 40g)에 버터 5g을 발라 팬에서 굽고 치즈 1장(약 20g)을 올려 녹입니다.',
+            '호두 15g을 잘게 부수어 치즈 위에 올립니다.',
+            '꿀 8g을 뿌려 마무리합니다.'
+          ]
         }
       ];
 
@@ -1216,6 +1482,7 @@
       let searchQuery = '';
       let sortMode = 'expiresAsc';
       let recipeFilter = 'all';
+      let recipes = DEFAULT_RECIPES;
       let evaluatedRecipes = [];
 
       // Firebase 실시간 동기화 상태
@@ -1228,6 +1495,8 @@
       let fbGotSnapshot = false;
       let fbError = '';            // 오류 배지 문구 (빈 문자열이면 정상)
       let fbItemUnsub = null;
+      let fbRecipeUnsub = null;
+      let fbRecipeSubscribed = false;
       let fbConnUnsub = null;
       let connecting = false;
       let retryTimer = null;
@@ -1540,6 +1809,24 @@
             if (fbError) fbError = '';
             await flushPending();
           }
+
+          // 레시피 목록 구독(fridgeShared/recipes) — 비어 있거나 권한 오류면 기본 47종 폴백
+          if (!fbRecipeSubscribed) {
+            if (fbRecipeUnsub) { try { fbRecipeUnsub(); } catch (_) {} fbRecipeUnsub = null; }
+            fbRecipeSubscribed = true;
+            fbRecipeUnsub = fbSdk.onValue(
+              fbSdk.ref(fbDb, RECIPES_PATH),
+              (snap) => {
+                applyRemoteRecipes(snap.val());
+              },
+              (err) => {
+                console.warn('[fridge] 레시피 구독 오류 — 기본 레시피 사용:', err);
+                fbRecipeSubscribed = false;
+                if (fbRecipeUnsub) { try { fbRecipeUnsub(); } catch (_) {} fbRecipeUnsub = null; }
+                applyRemoteRecipes(null);
+              }
+            );
+          }
         } catch (err) {
           console.warn('[fridge] Firebase 연결 실패:', err);
           const info = describeFbError(err);
@@ -1563,6 +1850,7 @@
         clearTimeout(retryTimer);
         if (fbSdk && fbAuthed && fbSubscribed && !fbError) {
           flushPending();
+          if (!fbRecipeSubscribed) connectFirebase();
           setSyncStatus('', '실시간 동기화됨');
           showToast('실시간으로 동기화되고 있어요');
         } else {
@@ -1682,10 +1970,53 @@
         return own.includes(target) || target.includes(own);
       }
 
+      function normalizeRecipeList(raw) {
+        if (!raw) return null;
+        const entries = [];
+        if (Array.isArray(raw)) {
+          raw.forEach(v => entries.push(v));
+        } else if (typeof raw === 'object') {
+          Object.keys(raw).forEach(key => {
+            const v = raw[key];
+            if (v && typeof v === 'object') entries.push(Object.assign({ id: key }, v));
+          });
+        } else {
+          return null;
+        }
+        const out = [];
+        entries.forEach(r => {
+          if (!r || typeof r !== 'object') return;
+          const name = typeof r.name === 'string' ? r.name.trim() : '';
+          if (!name) return;
+          const ingredients = Array.isArray(r.ingredients)
+            ? r.ingredients.map(x => String(x).trim()).filter(Boolean)
+            : [];
+          if (!ingredients.length) return;
+          const steps = Array.isArray(r.steps)
+            ? r.steps.map(x => String(x).trim()).filter(Boolean)
+            : [];
+          if (!steps.length) return;
+          out.push({
+            id: r.id ? String(r.id) : name,
+            name,
+            desc: typeof r.desc === 'string' ? r.desc.trim() : '',
+            time: (typeof r.time === 'string' && r.time.trim()) ? r.time.trim() : '미정',
+            ingredients,
+            steps
+          });
+        });
+        return out.length ? out : null;
+      }
+
+      function applyRemoteRecipes(raw) {
+        recipes = normalizeRecipeList(raw) || DEFAULT_RECIPES;
+        renderRecipes();
+      }
+
       function renderRecipes() {
         const ownedNames = items.map(i => normalizeName(i.name)).filter(Boolean);
 
-        const evaluated = RECIPES.map(r => {
+        const evaluated = recipes.map(r => {
           const have = [];
           const missing = [];
           r.ingredients.forEach(ing => {
@@ -1697,6 +2028,7 @@
           const rate = Math.round((have.length / r.ingredients.length) * 100);
           return { ...r, have, missing, rate };
         }).filter(r => {
+          if (r.missing.length >= 2) return false; // 부족한 재료 2개 이상은 숨김 (0~1개만 표시)
           if (recipeFilter === 'match') return r.have.length > 0;
           if (recipeFilter === 'ready') return r.missing.length === 0;
           return true;
@@ -1707,7 +2039,7 @@
         if (evaluated.length === 0) {
           el.recipeList.innerHTML = `
             <div class="empty-state">
-              조건에 맞는 추천 요리가 없어요.<br />
+              부족한 재료가 2개 이하인 추천 요리가 없어요.<br />
               보유 재료를 더 추가하거나 필터를 변경해 보세요.
             </div>
           `;
@@ -1945,10 +2277,10 @@
       connectFirebase();
 
       window.addEventListener('online', () => {
-        if (fbError) { retryDelay = 3000; clearTimeout(retryTimer); connectFirebase(); }
+        if (fbError || !fbRecipeSubscribed) { retryDelay = 3000; clearTimeout(retryTimer); connectFirebase(); }
       });
       document.addEventListener('visibilitychange', () => {
-        if (document.visibilityState === 'visible' && fbError) {
+        if (document.visibilityState === 'visible' && (fbError || !fbRecipeSubscribed)) {
           retryDelay = 3000; clearTimeout(retryTimer); connectFirebase();
         }
       });
